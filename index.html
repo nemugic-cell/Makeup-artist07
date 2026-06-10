@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لعبة makeup artist</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-image: url('https://i.postimg.cc/tR8vRxSt/1781102096063.png'); 
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-color: #fce4ec;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 10px; 
+            color: #333;
+            overflow-x: hidden;
+            box-sizing: border-box;
+        }
+
+        /* نظام الفراشات اللامعة في الخلفية */
+        #butterfly-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .butterfly {
+            position: absolute;
+            font-size: 20px;
+            pointer-events: none;
+            opacity: 0;
+            animation: flyAndFloat 14s linear infinite;
+        }
+        @keyframes flyAndFloat {
+            0% { transform: translateY(105vh) translateX(0) scale(0.5); opacity: 0; }
+            15% { opacity: 0.6; }
+            85% { opacity: 0.6; }
+            100% { transform: translateY(-15vh) translateX(120px) scale(1); opacity: 0; }
+        }
+
+        /* جزيئات النجوم المتفجرة للاحتفال */
+        .sparkle-particle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 99;
+            font-size: 16px;
+            animation: sparkleBurst 0.6s ease-out forwards;
+        }
+        @keyframes sparkleBurst {
+            0% { transform: translate(0, 0) scale(1.3); opacity: 1; }
+            100% { transform: translate(var(--mx), var(--my)) scale(0.3); opacity: 0; }
+        }
+
+        /* تصميم علبة اللعبة المطور */
+        .game-container {
+            background: #ffffff; 
+            padding: 22px 16px; 
+            border-radius: 28px; 
+            border: 3px solid #fff5f7; 
+            box-shadow: 0 12px 30px rgba(233, 30, 99, 0.08), 0 0 0 6px rgba(255, 182, 193, 0.4); 
+            width: 100%;
+            max-width: 410px; 
+            text-align: center;
+            box-sizing: border-box;
+            z-index: 1;
+            position: relative;
+            transition: transform 0.1s ease;
+        }
+
+        /* حركات التلاشي الافتراضية وهز الشاشة الكارثي عند الخطأ */
+        .animate-section {
+            animation: luxuryReveal 0.5s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+        }
+        .shake-effect {
+            animation: crashShake 0.4s ease-in-out;
+        }
+        @keyframes luxuryReveal {
+            0% { opacity: 0; transform: scale(0.95) translateY(15px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes crashShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        h1.main-title {
+            color: #ff4081; 
+            font-size: 2.1rem;
+            margin: 0 0 5px 0;
+            font-weight: 900;
+        }
+        h2.sub-title {
+            color: #d81b60; 
+            font-size: 1.15rem;
+            margin-top: 0;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        .welcome-section p {
+            line-height: 1.7;
+            color: #555;
+            font-size: 0.95rem;
+            margin-bottom: 22px;
+        }
+
+        .start-btn {
+            background: #ff4081; 
+            color: #ffffff; 
+            border: none;
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 1.15rem;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            box-shadow: 0 4px 12px rgba(255, 64, 129, 0.35);
+            transition: all 0.25s ease;
+        }
+        .start-btn:hover {
+            background: #d81b60;
+            transform: translateY(-2px);
+        }
+
+        /* كارت فقاعة مظهر الفتاة الطافية فوق الأسئلة */
+        .character-section {
+            background: #ffffff; 
+            border-radius: 24px;
+            padding: 12px;
+            margin-bottom: 22px; 
+            border: 2px solid #ffb6c1; 
+            position: relative;
+            box-shadow: 0 6px 15px rgba(255, 182, 193, 0.15);
+        }
+        .character-section::after {
+            content: ''; position: absolute; bottom: -12px; left: 50%;
+            transform: translateX(-50%); border-width: 12px 12px 0;
+            border-style: solid; border-color: #ffffff transparent; display: block; width: 0; z-index: 2;
+        }
+        .character-section::before {
+            content: ''; position: absolute; bottom: -15px; left: 50%;
+            transform: translateX(-50%); border-width: 15px 15px 0;
+            border-style: solid; border-color: #ffb6c1 transparent; display: block; width: 0; z-index: 1;
+        }
+
+        /* صورة واضحة ومكبرة ومثالية لشاشات الهواتف */
+        #girl-image {
+            width: 165px; 
+            height: 165px;
+            object-fit: cover;
+            border-radius: 50%;
+            margin: 0 auto 8px;
+            display: block;
+            border: 3px solid #fff5f7; 
+            box-shadow: 0 4px 10px rgba(233, 30, 99, 0.1);
+        }
+        #status-text {
+            font-size: 0.85rem;
+            color: #d81b60;
+            font-weight: bold;
+        }
+
+        /* نظام شريط التقدم الفاخر */
+        .progress-wrapper {
+            margin-bottom: 15px;
+            display: none;
+        }
+        .progress-bar {
+            font-size: 0.8rem;
+            color: #ff4081;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        .progress-track {
+            background: #fff5f7;
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+            border: 1px solid #ffcbdc;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #ff4081, #d81b60);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        h2#question {
+            color: #4a148c;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px; 
+        }
+        .options-container button {
+            background: #fff5f7; 
+            color: #333333;
+            border: 1px solid #ffcbdc; 
+            padding: 13px 16px; 
+            border-radius: 14px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: bold;
+            text-align: right;
+        }
+        .options-container button:hover {
+            background: #ff4081; 
+            color: #ffffff; 
+            border-color: transparent;
+            transform: translateX(-4px);
+        }
+
+        /* خضراء فاتحة للإجابة الصحيحة */
+        .feedback-box {
+            display: none;
+            background: #e8f5e9; 
+            border: 2px solid #a5d6a7; 
+            color: #2e7d32;
+            padding: 16px;
+            border-radius: 16px;
+            margin-top: 15px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            text-align: right;
+        }
+        /* حمراء فاتحة للإجابة الخاطئة */
+        .feedback-box.disaster-style {
+            background: #ffebee; 
+            border: 2px solid #ef9a9a;
+            color: #c62828;
+        }
+
+        .next-btn {
+            background: #ff4081;
+            margin-top: 15px;
+            width: 100%;
+            color: white;
+            padding: 13px;
+            border: none;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 64, 129, 0.25);
+            transition: all 0.2s ease;
+        }
+        .next-btn:hover { background: #d81b60; }
+
+        .final-p {
+            font-size: 0.95rem;
+            color: #4a148c;
+            font-weight: 500;
+            line-height: 1.7;
+            margin-top: 15px;
+            background: #fff5f7; 
+            padding: 15px;
+            border-radius: 16px;
+            border-right: 5px solid #ff4081; 
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="butterfly-container"></div>
+
+    <div class="game-container animate-section">
+        
+        <!-- شاشة الترحيب والمقدمة -->
+        <div id="welcome-block" class="welcome-section">
+            <h1 class="main-title">makeup artist</h1>
+            <h2 class="sub-title">هذه اللعبة لك يا فنانة ساعدي الفتاة لتكون نجمة الحفلة!</h2>
+            <p>
+                أمامكِ 10 أسئلة متناوبة بين التجميل وتحليل الشخصية. 
+                في أسئلة المكياج، يجب اختيار الإجابة الصحيحة تماماً لإضافة اللمسة الجمالية، وإذا أخطأتِ ستظهر تفاصيل كارثية وسيتعين الإعادة حتى تنجحي!
+            </p>
+            <button class="start-btn" onclick="startGame()">إنطلقي ➔</button>
+        </div>
+
+        <!-- نظام التقدم المطور -->
+        <div class="progress-wrapper" id="progress-wrapper">
+            <div class="progress-bar" id="progress-text">السؤال: 1 من 10</div>
+            <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        </div>
+
+        <!-- فقاعة الفتاة الطافية فوق الأسئلة -->
+        <div class="character-section" id="character-block" style="display: none;">
+            <img id="girl-image" src="" alt="مظهر الفتاة">
+            <div id="status-text">البداية</div>
+        </div>
+
+        <!-- صندوق الأسئلة والخيارات -->
+        <div id="quiz-block" style="display: none;">
+            <h2 id="question">جاري تحميل السؤال...</h2>
+            <div id="options" class="options-container"></div>
+        </div>
+
+        <!-- صندوق التغذية الراجعة والتحليل -->
+        <div id="feedback-block" class="feedback-box">
+            <p id="feedback-text"></p>
+            <button id="action-button" class="next-btn" onclick="nextQuestion()">إستكمال الرحلة ➔</button>
+        </div>
+    </div>
+
+    <script>
+        const imageConfig = {
+            background: "https://i.postimg.cc/tR8vRxSt/1781102096063.png",
+            start: "https://i.postimg.cc/htNtpMp3/1781112607767.png",
+            q1_good: "https://i.postimg.cc/NFPcLfnr/1781103133221.png", 
+            q1_bad: "https://i.postimg.cc/Vv5yyPNC/1781103143557.png",
+            q3_good: "https://i.postimg.cc/hj5ydzSD/1781111105916.png", 
+            q3_bad: "https://i.postimg.cc/j5BVrknB/1781111114516.png",
+            q5_good: "https://i.postimg.cc/wBP4tRqC/1781111379468.png", 
+            q5_bad: "https://i.postimg.cc/K8jdR2rX/1781114244711.png",
+            q7_good: "https://i.postimg.cc/xCvG0XXV/1781112060747.png", 
+            q7_bad: "https://i.postimg.cc/cJq8rsqX/1781112038359.png",
+            q9_good: "https://i.postimg.cc/prnHhtM1/1781112260235.png", 
+            q9_bad: "https://i.postimg.cc/TPpfMbH2/1781112362043.png",
+            final_beautiful: "https://i.postimg.cc/y6nQ9G8L/1781114254831.png"
+        };
+
+        const audioConfig = {
+            backgroundMusic: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+            clickEffect: "click.mp3",       
+            successEffect: "correct.mp3",   
+            failEffect: "wrong.mp3"         
+        };
+
+        const gameMusic = new Audio(audioConfig.backgroundMusic);
+        gameMusic.loop = true;     
+        gameMusic.volume = 0.08; 
+
+        const clickSound = new Audio(audioConfig.clickEffect);
+        const correctSound = new Audio(audioConfig.successEffect);
+        const wrongSound = new Audio(audioConfig.failEffect);
+
+        clickSound.volume = 0.5;
+        correctSound.volume = 0.6;
+        wrongSound.volume = 0.6;
+
+        function playEpicSound(type) {
+            try {
+                if (type === 'click') clickSound.play().catch(() => playDigitalSynth(400, 0.1, 'sine'));
+                else if (type === 'correct') correctSound.play().catch(() => { playDigitalSynth(523, 0.15, 'triangle'); setTimeout(() => playDigitalSynth(659, 0.2, 'triangle'), 100); });
+                else if (type === 'wrong') wrongSound.play().catch(() => playDigitalSynth(180, 0.3, 'sawtooth'));
+            } catch(e) { }
+        }
+        
+        function playDigitalSynth(freq, duration, wave) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = wave; osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                gain.gain.setValueAtTime(0.1, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.start(); osc.stop(ctx.currentTime + duration);
+            } catch(e) { }
+        }
+
+        const quizData = [
+            {
+                type: "makeup",
+                question: "السؤال 1: ما هو المنتج الأساسي والخطوة الأولى التي تُستخدم لترطيب البشرة وتهيئتها لاستقبال المكياج؟",
+                options: [
+                    { text: "كريم المرطب والبرايمر (Moisturizer)", correct: true },
+                    { text: "بودرة التثبيت الحرة (Loose Powder)", correct: false },
+                    { text: "أحمر الشفاه الجاف (Matte Lipstick)", correct: false },
+                    { text: "مثبت المكياج السائل (Setting Spray)", correct: false }
+                ],
+                imgCorrect: imageConfig.q1_good, imgWrong: imageConfig.q1_bad,
+                statusCorrect: "الحالة: بشرة ناعمة ونضرة بفعل المرطب البرايمر! ✨",
+                statusWrong: "الحالة: أوه لا! البشرة جافة ومقشرة لعدم الترطيب! 🧟‍♀️",
+                successMessage: "خطوة ممتازة! تم تهيئة البشرة بنجاح وظهرت عليها نضارة ولمعان صحي.",
+                failMessage: "تخطي المرطب جعل كريم الأساس يتكتل وتبدو البشرة متشققة بشكل سيء!"
+            },
+            {
+                type: "personality",
+                question: "السؤال 2: ما هو رقمكِ المفضل من بين هذه الأرقام؟",
+                options: [
+                    { text: "رقم 7", id: "num7", feedback: "تحليل رقم 7: أنتِ شخصية عميقة، تمتلكين ذكاءً حاداً وحساً تحليلياً، وتميلين للغموض والبحث عن الحقائق الدقيقة في علاقاتكِ." },
+                    { text: "رقم 8", id: "num8", feedback: "تحليل رقم 8: يرمز للقوة والطموح العالي؛ أنتِ شخصية عملية، منظمة جداً، وتجيدين التخطيط والتحكم في الأمور للوصول لأهدافكِ بثبات." },
+                    { text: "رقم 9", id: "num9", feedback: "تحليل رقم 9: أنتِ شخصية حكيمة، قيادية بطبعكِ، تمتلكين تعاطفاً كبيراً ونضجاً يجعلكِ تحبين مساعدة الآخرين وترك أثر طيب." },
+                    { text: "رقم 10", id: "num10", feedback: "تحليل رقم 10: يرمز للمثالية والكمال؛ شخصية مستقلة تماماً، تسعى دائماً للصدارة والتميز، وتتمتع بروح قوية وثقة عالية بالنفس." }
+                ]
+            },
+            {
+                type: "makeup",
+                question: "السؤال 3: ما هو المنتج السحري المخصص لإخفاء الهالات السوداء تحت العين وعلامات التعب؟",
+                options: [
+                    { text: "الكونسيلر (Concealer)", correct: true },
+                    { text: "الماسكارا المكثفة (Mascara)", correct: false },
+                    { text: "محدد الشفاه الداكن (Lip Liner)", correct: false },
+                    { text: "البرونزر اللامع (Bronzer)", correct: false }
+                ],
+                imgCorrect: imageConfig.q3_good, imgWrong: imageConfig.q3_bad,
+                statusCorrect: "الحالة: تم إخفاء العيوب تماماً وإضاءة محيط العين بنجاح! 👀",
+                statusWrong: "الحالة: دوائر الكونسيلر الطباشيرية البيضاء حول العين! 🐼",
+                successMessage: "رائعة! الكونسيلر قام بمهمته وأصبحت منطقة العيون مشرقة وخالية من الإرهاق تماماً.",
+                failMessage: "استخدام منتج خاطئ أو درجة غير مدموجة صنع بقعاً بيضاء واسعة حول العين تشبه مظهر الباندا!"
+            },
+            {
+                type: "personality",
+                question: "السؤال 4: اختاري لونكِ المفضل من بين الخيارات التالية:",
+                options: [
+                    { text: "اللون الوردي", id: "pink", feedback: "تحليل اللون الوردي: يمتلك عشاق الوردي قلباً طفولياً نقياً، ويميلون للرقة، الدفء، والتعامل بلطف شديد وعاطفة غامرة مع من حولهم." },
+                    { text: "اللون الأزرق الفاتح", id: "blue", feedback: "تحليل اللون الأزرق الفاتح: يعكس حبكِ للسلام الداخلي، والهدوء. أنتِ شخصية مريحة وصادقة في التعامل، وتمنحين الطمأنينة لمن حولكِ كالسماء الصافية." },
+                    { text: "اللون الأسود", id: "black", feedback: "تحليل اللون الأسود: يعكس قوة شخصيتكِ، استقلاليتكِ التامة، وعشقكِ للأناقة الفاخرة، وحرصكِ الشديد على وضع حدود وخصوصية لحياتكِ." },
+                    { text: "اللون الأبيض", id: "white", feedback: "تحليل اللون الأبيض: يرمز للنقاء، الشفافية، والصفاء. أنتِ شخصية واضحة، تكرهين التعقيد، وتحبين الترتيب والبساطة والبدايات المتجددة." }
+                ]
+            },
+            {
+                type: "makeup",
+                question: "السؤال 5: أي منتج يُستخدم لإعطاء الخدود لوناً وردياً أو مشمشياً طبيعياً يعيد الحيوية والنضارة الفورية للوجه؟",
+                options: [
+                    { text: "أحمر الخدود (Blusher)", correct: true },
+                    { text: "البرونزر الترابي الداكن (Bronzer)", correct: false },
+                    { text: "قلم الكحل الأسود الجاف (Kajal)", correct: false },
+                    { text: "ملمع الشفاه الشفاف (Lip Gloss)", correct: false }
+                ],
+                imgCorrect: imageConfig.q5_good, imgWrong: imageConfig.q5_bad,
+                statusCorrect: "الحالة: الخدود متوهجة بلون ناعم ومبهج! 🌸",
+                statusWrong: "الحالة: بقع حمراء فاقعة وكثيفة جداً كالمهرج! 🤡",
+                successMessage: "إجابة متقنة! لمسة البلاشر الناعمة منحت وجه الفتاة دفئاً حيوياً جذاباً ومتناسقاً.",
+                failMessage: "وضع منتج كثيف دون دمج تسبب في تلطيخ الخدود بلون فاقع جعلها تبدو كالمهرج!"
+            },
+            {
+                type: "personality",
+                question: "السؤال 6: لو أتيحت لكِ الفرصة لتكوني آلة موسيقية تعبر عن لحن روحكِ، ماذا ستختارين؟",
+                options: [
+                    { text: "الكمان", id: "violin", feedback: "تحليل الكمان: أنتِ إنسانة حساسة جداً، عاطفية ورومانسية، تمتلكين ذوقاً رفيعاً وتميلين للأجواء الشاعرية والدافئة، ومشاعر جياشة تعبرين عنها بنبل." },
+                    { text: "البيانو", id: "piano", feedback: "تحليل البيانو: تجمعين بين الكلاسيكية، الفخامة والترتيب. لديكِ شخصية عميقة ومنظمة جداً وتجيدين التعبير عن نفسكِ بهدوء ساحر وموزون." },
+                    { text: "الجيتار", id: "guitar", feedback: "تحليل الجيتار: أنتِ شخصية حرة، حيوية وعفوية، تحبين الانطلاق والبساطة وامتلاك روح متجددة، وتجذبين الناس إليكِ بطاقتكِ الإيجابية." },
+                    { text: "العود", id: "oud", feedback: "تحليل العود: شخصية أصيلة، تعشقين العمق والتاريخ، تميلين للاستقرار والهدوء، وتملكين حضوراً دافئاً يجعل من حولكِ يشعرون بالأمان معكِ." }
+                ]
+            },
+            {
+                type: "makeup",
+                question: "السؤال 7: ما هو المنتج المستخدم لرفع وتطويل الرموش وجعل نظرة العين تبدو واسعة، مفتوحة وجذابة؟",
+                options: [
+                    { text: "الماسكارا (Mascara)", correct: true },
+                    { text: "جل الحواجب الشفاف (Brow Gel)", correct: false },
+                    { text: "ظلال العيون البراق (Eyeshadow)", correct: false },
+                    { text: "الكونسيلر السائل (Concealer)", correct: false }
+                ],
+                imgCorrect: imageConfig.q7_good, imgWrong: imageConfig.q7_bad,
+                statusCorrect: "الحالة: رموش كثيفة وطويلة ونظرة عيون ساحرة ومفتوحة! 👀✨",
+                statusWrong: "الحالة: تكتل كاحل وسيلان الماسكارا حول العين! 🕷️",
+                successMessage: "بالتأكيد صح! ضربات الماسكارا الاحترافية أبرزت سحر عينيها ورفعت الرموش بجاذبية فائقة.",
+                failMessage: "تسببت الخطوة الخاطئة في تكتل وسيلان اللون الأسود حول عينيها لتظهر كخطوط العنكبوت!"
+            },
+            {
+                type: "personality",
+                question: "السؤال 8: إذا تخيلتِ نفسكِ زهرة فريدة في بستان واسع، أي الأنواع تشعرين أنها تمثلكِ؟",
+                options: [
+                    { text: "الوردة الحمراء (الجوري)", id: "rose", feedback: "تحليل الجوري: ترمزين للشغف القوي، والحضور الجذاب الطاغي الذي لا يمكن تجاهله. تمتلكين كبرياءً عالياً وثقة مميزة بنفسكِ وبجمالكِ." },
+                    { text: "زهرة الياسمين", id: "jasmine", feedback: "تحليل الياسمين: تعكسين النقاء، الهدوء، والبساطة. تنشرين البهجة والطاقة المريحة والناعمة أينما حللتِ، ويفضل الجميع صحبتكِ." },
+                    { text: "زهرة الأوركيد", id: "orchid", feedback: "تحليل الأوركيد: تمثلين الندرة، الأناقة الغامضة، والتميز الفريد. لا تحبين التقليد أو التكرار، وتفضلين دائماً أن تكوني مختلفة ومستقلة." },
+                    { text: "زهرة عباد الشمس", id: "sunflower", feedback: "تحليل عباد الشمس: أنتِ مصدر التفاؤل والبهجة! شخصية طموحة، تحبين الحياة وتتطلعين دائماً نحو النور والنجاح، وتنشرين الدفء حولكِ." }
+                ]
+            },
+            {
+                type: "makeup",
+                question: "السؤال 9: ما هي اللمسة الأخيرة لتلوين الشفاه وإعطاء المظهر النهائي فخامة متكاملة وبصمة ساحرة؟",
+                options: [
+                    { text: "أحمر الشفاه (Lipstick)", correct: true },
+                    { text: "ظلال العيون البراق (Eyeshadow)", correct: false },
+                    { text: "بودرة تحديد الحواجب (Brow Powder)", correct: false },
+                    { text: "مقشر البشرة الحبيبي (Face Scrub)", correct: false }
+                ],
+                imgCorrect: imageConfig.q9_good, imgWrong: imageConfig.q9_bad,
+                statusCorrect: "الحالة: إطلالة شفاه مخملية متناسقة ولون غني مبهر! 💄",
+                statusWrong: "الحالة: تلطخ الروج بالكامل خارج حدود الشفاه! 👄❌",
+                successMessage: "رائع جداً! وضعتِ أحمر الشفاه بالرسمة المثالية واكتملت الآن خطوات التجميل.",
+                failMessage: "تلطخ اللون وتجاوز حدود الشفتين بعشوائية مفسداً تناسق ملامحها الحالية!"
+            },
+            {
+                type: "personality",
+                question: "السؤال 10: أخيراً.. إذا كنتِ طبقاً أو أكلة تعبر عن دفء ولذة طبيعتكِ، ماذا ستكونين؟",
+                options: [
+                    { text: "شوكولاتة فاخرة وحلويات", id: "sweet", feedback: "تحليل الحلويات: أنتِ مصدر السعادة الحقيقي لمن حولكِ، شخصية حلوة المعشر، محبوبة جداً، وتجيدين تعديل وتحسين مزاج الآخرين بكلمة طيبة." },
+                    { text: "وجبة حارة ومليئة بالتوابل (سبايسي)", id: "spicy", feedback: "تحليل السبايسي: أنتِ مليئة بالحماس، الجرأة والإثارة، تكرهين الروتين القاتل وتحبين المغامرة والتحديات وتلفتين الأنظار دائماً بطاقتك الشجاعة." },
+                    { text: "طبق دافئ ومريح (شوربة أو باستا)", id: "warm", feedback: "تحليل الأطباق الدافئة: أنتِ تمثلين الأمان والراحة والاحتواء، أنتِ الصديقة الوفية والملجأ الدافئ الذي يهرب إليه الجميع وقت الحاجة للراحة والاطمئنان." },
+                    { text: "سلطة فواكه منعشة وصحية", id: "fruit", feedback: "تحليل سلطة الفواكه: شخصية حيوية، مليئة بالنشاط، تحبين التجدد والاهتمام بالصحة والجمال، إيجابيتكِ خفيفة ومحبوبة وتنعشين حياة المحيطين بكِ." }
+                ]
+            }
+        ];
+
+        const finalPraiseParagraphs = [
+            "فنانة تمتاز بعمق نادر يمتزج برقة وعاطفة جياشة وحس شاعرٍ رفيع؛ لمساتكِ التجميلية الواثقة لا تبرز الملامح الخارجية فقط، بل تعكس طيبة قلبكِ النقي ونظرتكِ الفنية الراقية التي تبحث عن الفخامة والانسجام الدافئ في كل تفصيلة صغيرة.",
+            "شخصية مفعمة بالطاقة والبهجة كشمس ساطعة تنشر التفاؤل أينما حللتِ، وطريقتكِ في تصميم وتوزيع المكياج مليئة بالانطلاق والعفوية الحية والمبتكرة؛ تضفين دائماً لمسات حلوة ومرحة تجعل كل من يتواجد حولكِ يشعر بسعادة غامرة.",
+            "مبدعة تمتلك حكمة بالغة ونضجاً قيادياً كبيراً يتناغم مع هدوء روحكِ الصادقة وحضوركِ الأصيل؛ أنتِ لستِ مجرد خبيرة عادية بل ملجأ دافئ يمنح الأمان والثقة الكاملة لمن حوله، ولمساتكِ المتوازنة تبرز الجمال الحقيقي برصانة ملكية.",
+            "إنسانية تعشق المثالية والبحث عن الكمال والتفرد، مما يجعلكِ خبيرة جريئة وشجاعة للغاية في قراراتكِ! مهاراتكِ حاسمة وطموحة، وتجيدين إدارة الأمور بدقة ولفت الأنظار بصنع إطلالات قوية ومبهرة مليئة بالشغف.",
+            "رمز للسلام الداخلي، النقاء، والشفافية التامة في التعامل، وتفكيركِ المنظم وعذوبة إحساسكِ المرهف يظهر in دقة أسلوبكِ؛ تمنحين الآخرين دائماً شعوراً بالراحة والأناقة الراقية دون أي تكلف، وتجعلين الإطلالات تبدو حالمة كالأميرات.",
+            "مستقلة، نادرة ومبتكرة إلى أبعد الحدود، تكرهين التقليد الأعمى والروتين القاتل؛ تفضلين دائماً وضع بصمتكِ المتميزة والخاصة في أسلوب العمل والتعامل، مما يجعلكِ تبتكرين صيحات جمالية وأفكاراً استثنائية مذهلة تعبر عن ذكائكِ.",
+            "صاحبة مزيج استثنائي فريد يجمع بين الطموح العملي العالي والجاذبية الطاغية التي لا يمكن تجاهلها؛ روحكِ المشتعلة بالشغف وحب المغامرة تظهر في خطواتكِ المتقنة، مما يملأ ملامح عملكِ وحياتكِ بالطاقة فائقة التميز والحضور.",
+            "تجسيد حي للتوازن والهارموني المريح، تجمعين بين صفاء الذهن، الذكاء العملي، وحلاوة المعشر؛ نظرتكِ للأمور من حولكِ منظمة وراقية جداً، وتجيدين نشر الطمأنينة والدفء، مما يمنح إبداعكِ لمسة عصرية منسقة تبهج القلوب."
+        ];
+
+        let currentQuestionIndex = 0;
+        let selectedAnswersLog = []; 
+        let isCurrentAnswerCorrect = true; 
+
+        // تفعيل فوري للخلفية المرئية
+        preloadAllImages();
+        createButterflies();
+
+        function shuffleOptions(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function preloadAllImages() {
+            for (const key in imageConfig) {
+                const img = new Image(); img.src = imageConfig[key];
+            }
+        }
+
+        function createButterflies() {
+            const container = document.getElementById('butterfly-container');
+            if(!container) return;
+            const butterflyEmojis = ['🦋', '✨', '🦋'];
+            for (let i = 0; i < 6; i++) {
+                const butterfly = document.createElement('div');
+                butterfly.className = 'butterfly';
+                butterfly.innerText = butterflyEmojis[Math.floor(Math.random() * butterflyEmojis.length)];
+                butterfly.style.left = Math.random() * 90 + 'vw';
+                butterfly.style.animationDelay = Math.random() * 8 + 's';
+                butterfly.style.animationDuration = (Math.random() * 6 + 7) + 's'; 
+                container.appendChild(butterfly);
+            }
+        }
+
+        function launchCelebrationSparkles() {
+            const block = document.getElementById('character-block');
+            const emojis = ['✨', '🌸', '💖', '⭐'];
+            for(let i=0; i<15; i++) {
+                const p = document.createElement('div');
+                p.className = 'sparkle-particle';
+                p.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                p.style.left = '50%'; p.style.top = '50%';
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 90 + 40;
+                p.style.setProperty('--mx', Math.cos(angle) * distance + 'px');
+                p.style.setProperty('--my', Math.sin(angle) * distance + 'px');
+                block.appendChild(p);
+                setTimeout(() => p.remove(), 600);
+            }
+        }
+
+        function triggerTransition(isWrong = false) {
+            const container = document.querySelector('.game-container');
+            if(container) {
+                container.classList.remove('animate-section', 'shake-effect');
+                void container.offsetWidth; 
+                if(isWrong) container.classList.add('shake-effect');
+                else container.classList.add('animate-section');
+            }
+        }
+
+        function updateProgressBar() {
+            const percent = ((currentQuestionIndex) / quizData.length) * 100;
+            document.getElementById('progress-fill').style.width = percent + '%';
+            document.getElementById('progress-text').innerText = `السؤال: ${currentQuestionIndex + 1} من 10`;
+        }
+
+        function startGame() {
+            playEpicSound('click');
+            gameMusic.play().catch(() => {});
+
+            // خلط الاختيارات عشوائياً فور الانطلاق
+            quizData.forEach(question => {
+                shuffleOptions(question.options);
+            });
+
+            triggerTransition(); 
+
+            document.getElementById('welcome-block').style.display = 'none';
+            document.getElementById('progress-wrapper').style.display = 'block';
+            document.getElementById('character-block').style.display = 'block';
+            
+            document.getElementById('girl-image').src = imageConfig.start;
+            document.getElementById('status-text').innerText = "البداية: الفتاة تستعد لحفل تخرجها ومظهرها غير مرتب!";
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            document.getElementById('feedback-block').style.display = 'none';
+            document.getElementById('feedback-block').className = "feedback-box"; 
+            document.getElementById('quiz-block').style.display = 'block';
+
+            if (currentQuestionIndex >= quizData.length) {
+                showEndGame();
+                return;
+            }
+
+            updateProgressBar();
+            const currentData = quizData[currentQuestionIndex];
+            document.getElementById('question').innerText = currentData.question;
+
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            currentData.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerText = option.text;
+                button.onclick = () => handleChoice(option, currentData);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function handleChoice(chosenOption, currentQuestion) {
+            document.getElementById('quiz-block').style.display = 'none'; 
+            document.getElementById('feedback-block').style.display = 'block';
+
+            if (currentQuestion.type === "makeup") {
+                if (chosenOption.correct) {
+                    isCurrentAnswerCorrect = true;
+                    playEpicSound('correct');
+                    launchCelebrationSparkles(); 
+                    triggerTransition(false);
+
+                    document.getElementById('girl-image').src = currentQuestion.imgCorrect;
+                    document.getElementById('status-text').innerText = currentQuestion.statusCorrect;
+                    document.getElementById('feedback-text').innerHTML = `<strong>✔️ خطوة موفقة وجميلة!</strong><br>${currentQuestion.successMessage}`;
+                    document.getElementById('action-button').innerText = "إستكمال الرحلة ➔";
+                    
+                    document.getElementById('girl-image').style.transform = "scale(1.1) rotate(2deg)";
+                    setTimeout(() => document.getElementById('girl-image').style.transform = "scale(1) rotate(0deg)", 300);
+                } else {
+                    isCurrentAnswerCorrect = false;
+                    playEpicSound('wrong');
+                    triggerTransition(true); 
+
+                    document.getElementById('feedback-block').classList.add('disaster-style'); 
+                    document.getElementById('girl-image').src = currentQuestion.imgWrong;
+                    document.getElementById('status-text').innerText = currentQuestion.statusWrong;
+                    document.getElementById('feedback-text').innerHTML = `<strong>💥 نتيجة كارثية!</strong><br>${currentQuestion.failMessage}`;
+                    document.getElementById('action-button').innerText = "حاولي مجدداً 🔄";
+                }
+            } else if (currentQuestion.type === "personality") {
+                playEpicSound('click');
+                triggerTransition(false);
+                selectedAnswersLog.push(chosenOption.id);
+                isCurrentAnswerCorrect = true; 
+                document.getElementById('feedback-text').innerHTML = `<strong>✨ تحليل الاختيار الشخصي:</strong><br>${chosenOption.feedback}`;
+                document.getElementById('action-button').innerText = "إستكمال الرحلة ➔";
+            }
+        }
+
+        function nextQuestion() {
+            playEpicSound('click');
+            triggerTransition(false);
+
+            if (isCurrentAnswerCorrect) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        function showEndGame() {
+            triggerTransition(false);
+            document.getElementById('progress-wrapper').style.display = 'none';
+            document.getElementById('quiz-block').style.display = 'none';
+            document.getElementById('feedback-block').style.display = 'block';
+            document.getElementById('feedback-block').className = "feedback-box"; 
+            
+            document.getElementById('girl-image').src = imageConfig.final_beautiful;
+            document.getElementById('status-text').innerText = "الإطلالة المتألقة النهائية للنجمة! ✨👑";
+            
+            let scoreSum = 0;
+            selectedAnswersLog.forEach((ansId, index) => {
+                scoreSum += (ansId ? ansId.length : index);
+            });
+            let pickedParagraphIndex = scoreSum % 8;
+            let finalDynamicPraise = finalPraiseParagraphs[pickedParagraphIndex];
+
+            document.getElementById('feedback-text').innerHTML = `
+                <h2 style="color: #d81b60; margin-bottom: 5px; font-weight: 700; font-size:1.15rem;">شكرا لك يا مبدعة لقد جعلتي منها نجمة الليلة!</h2>
+                <p style="font-weight: bold; font-size: 0.95rem; color: #333; margin-top: 5px;">
+                   بفضلك مرت الحفلة بشكل رائع لأنك makeup artist، وحسب إجابتكِ على الأسئلة فأنتِ:
+                </p>
+                <div class="final-p">${finalDynamicPraise}</div>
+            `;
+            
+            document.getElementById('action-button').innerText = "🔄 العودة للمقدمة واللعب من جديد";
+            document.getElementById('action-button').onclick = restartGame;
+        }
+
+        function restartGame() {
+            playEpicSound('click');
+            triggerTransition(false);
+
+            currentQuestionIndex = 0;
+            selectedAnswersLog = [];
+            isCurrentAnswerCorrect = true;
+            
+            document.getElementById('progress-wrapper').style.display = 'none';
+            document.getElementById('character-block').style.display = 'none';
+            document.getElementById('feedback-block').style.display = 'none';
+            document.getElementById('welcome-block').style.display = 'block';
+            
+            document.getElementById('action-button').innerText = "إستكمال الرحلة ➔";
+            document.getElementById('action-button').onclick = nextQuestion;
+        }
+    </script>
+
+</body>
+</html>
